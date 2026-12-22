@@ -1,4 +1,4 @@
-﻿
+
 namespace BrezyWeather.Controllers;
 
 [ApiController]
@@ -64,5 +64,46 @@ public class WeatherController : ControllerBase
         return weather;
     }
 
-}
+    [HttpPut("{id}")]
+    public ActionResult<Weather> UpdateWeather(int id, Weather updated)
+    {
+        if (weatherContext.Weather == null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, "Weather database not initialized");
+        }
 
+        var weather = weatherContext.Weather.FirstOrDefault(x => x.ID == id);
+        if (weather == null)
+        {
+            return NotFound();
+        }
+
+        weather.Time = updated.Time;
+        weather.Temperature = updated.Temperature;
+        weather.Humidity = updated.Humidity;
+        weather.AirQuality = updated.AirQuality;
+        weatherContext.SaveChanges();
+
+        return Ok(weather);
+    }
+
+    [HttpDelete("{id}")]
+    public IActionResult DeleteWeather(int id)
+    {
+        if (weatherContext.Weather == null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, "Weather database not initialized");
+        }
+
+        var weather = weatherContext.Weather.FirstOrDefault(x => x.ID == id);
+        if (weather == null)
+        {
+            return NotFound();
+        }
+
+        weatherContext.Weather.Remove(weather);
+        weatherContext.SaveChanges();
+
+        return NoContent();
+    }
+}
